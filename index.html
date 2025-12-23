@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Transform your tasks into an optimized daily schedule with our Time Management Plan Generator">
+  <title>Time Management Plan Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* Custom Keyframes for a smooth entrance */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+
+    @keyframes bounceIn {
+      0% {
+        transform: scale(0.5);
+        opacity: 0;
+      }
+      70% {
+        transform: scale(1.05);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .animate-bounce-in {
+      animation: bounceIn 0.3s ease-out forwards;
+    }
+
+    /* Custom accent color for slider thumb */
+    input[type='range']::-webkit-slider-thumb {
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #9333ea;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.3);
+      transition: background 0.3s;
+    }
+
+    input[type='range']::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #9333ea;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(147, 51, 234, 0.3);
+      transition: background 0.3s;
+      border: none;
+    }
+
+    .intensity-btn.selected {
+      border-width: 2px;
+      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Fix for dynamic background colors */
+    .bg-blue-500 { background-color: rgb(59 130 246); }
+    .bg-green-500 { background-color: rgb(34 197 94); }
+    .bg-purple-500 { background-color: rgb(168 85 247); }
+    .bg-pink-500 { background-color: rgb(236 72 153); }
+    .bg-yellow-500 { background-color: rgb(234 179 8); }
+    .bg-indigo-500 { background-color: rgb(99 102 241); }
+    .bg-red-500 { background-color: rgb(239 68 68); }
+    .bg-teal-500 { background-color: rgb(20 184 166); }
+    
+    .text-blue-100 { color: rgb(219 234 254); }
+    .text-green-100 { color: rgb(220 252 231); }
+    .text-orange-100 { color: rgb(255 237 213); }
+    
+    .bg-purple-600 { background-color: rgb(147 51 234); }
+    .bg-green-600 { background-color: rgb(22 163 74); }
+    .bg-blue-600 { background-color: rgb(37 99 235); }
+    .bg-red-600 { background-color: rgb(220 38 38); }
+    
+    .bg-green-50 { background-color: rgb(240 253 244); }
+    .bg-purple-50 { background-color: rgb(250 245 255); }
+    .bg-orange-50 { background-color: rgb(255 247 237); }
+    
+    .border-green-500 { border-color: rgb(34 197 94); }
+    .border-green-200 { border-color: rgb(187 247 208); }
+    .border-purple-500 { border-color: rgb(168 85 247); }
+    .border-orange-500 { border-color: rgb(249 115 22); }
+    
+    .text-green-700 { color: rgb(21 128 61); }
+  </style>
+</head>
+
+<body class="bg-gray-50 min-h-screen p-4 md:p-8">
+  <div class="max-w-5xl mx-auto">
+    <div class="text-center mb-8 animate-fade-in">
+      <h1 class="text-4xl md:text-5xl font-bold text-blue-600 mb-3">
+        Time Management Plan Generator
+      </h1>
+      <p class="text-gray-600 text-lg">Transform your tasks into an optimized daily schedule</p>
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-2xl p-6 md:p-8 mb-8 border border-gray-100">
+
+      <div class="mb-8">
+        <label class="flex items-center gap-2 text-gray-800 font-bold text-lg mb-3">
+          <span class="text-2xl">📝</span>
+          <span>Add Your Tasks (Add work tasks, personal errands, exercise, meetings - anything!)</span>
+        </label>
+        <div class="flex gap-2">
+          <input type="text" id="taskInput" placeholder="Client presentation, Email responses, Gym workout..."
+            class="flex-1 px-4 py-3 border-2 border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition"
+            onkeypress="if(event.key === 'Enter') addTask()">
+          <button type="button" onclick="addTask()"
+            class="bg-purple-600 hover:bg-blue-400 text-white px-6 py-3 rounded-xl transition shadow-lg hover:shadow-xl flex items-center gap-2 font-semibold">
+            <span class="text-xl">+</span> Add
+          </button>
+        </div>
+        <p class="text-gray-800 font-bold text-lg mt-8 mb-2">Added Tasks</p>
+        <div id="taskList"
+          class="mb-8 min-h-[60px] p-4 bg-gray-50 rounded-xl border-2 border-dashed border-gray-300 mt-0"></div>
+      </div>
+
+      <div class="mb-8">
+        <label class="flex items-center gap-2 text-gray-800 font-bold text-lg mb-3">
+          <span class="text-2xl">⏱️</span>
+          <span>Time Available: <span id="hoursDisplay" class="text-purple-600">8</span> hours</span>
+        </label>
+        <input type="range" id="hoursSlider" min="1" max="16" value="8" oninput="updateHours(this.value)"
+          class="w-full h-3 bg-purple-200 rounded-lg appearance-none cursor-pointer" style="accent-color: #9333ea;">
+        <div class="flex justify-between text-xs text-gray-500 mt-1">
+          <span>1hr</span>
+          <span>4hrs</span>
+          <span>8hrs</span>
+          <span>12hrs</span>
+          <span>16hrs</span>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <label class="flex items-center gap-2 text-gray-800 font-bold text-lg mb-4">
+          <span class="text-2xl">🌅</span>
+          <span>Schedule Window (Start Time)</span>
+        </label>
+        <div id="windowOptions" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <label for="windowMorning"
+            class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all duration-200">
+            <input type="radio" id="windowMorning" name="scheduleWindow" value="morning" checked
+              class="mr-3 text-blue-600 focus:ring-blue-500" onclick="updateWindow('morning')">
+            <div>
+              <div class="font-bold text-gray-800">Morning</div>
+              <div class="text-sm text-gray-500">Starts 7:00 AM</div>
+            </div>
+          </label>
+          <label for="windowDay"
+            class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all duration-200">
+            <input type="radio" id="windowDay" name="scheduleWindow" value="day"
+              class="mr-3 text-blue-600 focus:ring-blue-500" onclick="updateWindow('day')">
+            <div>
+              <div class="font-bold text-gray-800">Day</div>
+              <div class="text-sm text-gray-500">Starts 9:00 AM</div>
+            </div>
+          </label>
+          <label for="windowEvening"
+            class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-blue-500 hover:bg-blue-50 transition-all duration-200">
+            <input type="radio" id="windowEvening" name="scheduleWindow" value="evening"
+              class="mr-3 text-blue-600 focus:ring-blue-500" onclick="updateWindow('evening')">
+            <div>
+              <div class="font-bold text-gray-800">Evening</div>
+              <div class="text-sm text-gray-500">Starts 6:00 PM</div>
+            </div>
+          </label>
+          <label for="windowNight"
+            class="flex items-center p-4 border-2 border-gray-300 rounded-xl cursor-pointer hover:border-blue-500 transition-all duration-200">
+            <input type="radio" id="windowNight" name="scheduleWindow" value="night"
+              class="mr-3 text-blue-600 focus:ring-blue-500" onclick="updateWindow('night')">
+            <div>
+              <div class="font-bold text-gray-800">Night</div>
+              <div class="text-sm text-gray-500">Starts 10:00 PM</div>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <div class="mb-8">
+        <label class="flex items-center gap-2 text-gray-800 font-bold text-lg mb-4">
+          <span>Day Intensity Level</span>
+        </label>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Light Day -->
+          <button type="button" onclick="setIntensity('light')" id="lightBtn"
+            class="intensity-btn relative group p-8 bg-white border-2 border-gray-100 rounded-3xl hover:border-purple-200 hover:shadow-xl transition-all duration-300 text-center">
+            <div class="text-5xl mb-6 transform group-hover:scale-110 transition-transform duration-300">🌤️</div>
+            <h3 class="font-extrabold text-2xl text-gray-800 mb-2">Light Day</h3>
+            <div class="text-xs font-bold text-gray-400 tracking-widest uppercase mb-4">Recovery Mode</div>
+            <div class="text-gray-600 text-sm mb-4 leading-relaxed font-medium">
+              • More breaks • Gentle pace
+            </div>
+            <div class="text-xs font-semibold text-gray-400 bg-gray-50 py-2 px-4 rounded-lg inline-block">
+              60% work • 40% breaks
+            </div>
+          </button>
+
+          <!-- Normal Day (Recommended) -->
+          <button type="button" onclick="setIntensity('normal')" id="normalBtn"
+            class="intensity-btn relative group p-8 bg-white border-2 rounded-3xl shadow-2xl transition-all duration-300 text-center border-purple-500 transform scale-105 z-10">
+            <div
+              class="absolute -top-4 left-1/2 transform -translate-x-1/2 bg-purple-600 text-white text-xs font-bold px-4 py-1.5 rounded-full tracking-wider shadow-lg">
+              RECOMMENDED
+            </div>
+            <div class="text-5xl mb-6 transform group-hover:scale-110 transition-transform duration-300">⚡</div>
+            <h3 class="font-extrabold text-2xl text-gray-800 mb-2">Normal Day</h3>
+            <div class="text-xs font-bold text-gray-400 tracking-widest uppercase mb-4">Balanced Approach</div>
+            <div class="text-gray-600 text-sm mb-4 leading-relaxed font-medium">
+              • Sustainable • Standard productivity
+            </div>
+            <div class="text-xs font-semibold text-gray-400 bg-gray-50 py-2 px-4 rounded-lg inline-block">
+              75% work • 25% breaks
+            </div>
+          </button>
+
+          <!-- Hustle Mode -->
+          <button type="button" onclick="setIntensity('hustle')" id="hustleBtn"
+            class="intensity-btn relative group p-8 bg-white border-2 border-gray-100 rounded-3xl hover:border-orange-200 hover:shadow-xl transition-all duration-300 text-center">
+            <div class="text-5xl mb-6 transform group-hover:scale-110 transition-transform duration-300">🔥</div>
+            <h3 class="font-extrabold text-2xl text-gray-800 mb-2">Hustle Mode</h3>
+            <div class="text-xs font-bold text-gray-400 tracking-widest uppercase mb-4">Maximum Output</div>
+            <div class="text-gray-600 text-sm mb-4 leading-relaxed font-medium">
+              • Deadline driven • Sprint mode
+            </div>
+            <div class="text-xs font-semibold text-gray-400 bg-gray-50 py-2 px-4 rounded-lg inline-block">
+              85% work • 15% breaks
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <button type="button" onclick="generatePlan()"
+        class="w-full bg-purple-600 text-white py-4 rounded-xl font-bold text-lg hover:bg-purple-700 transition-all duration-300 shadow-2xl hover:shadow-3xl hover:scale-105 transform">
+        Generate My Time Management Plan
+      </button>
+    </div>
+
+    <div id="scheduleOutput"></div>
+
+    <div id="congratsModal"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+      <div class="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full animate-bounce-in text-center">
+        <div class="text-6xl mb-4">🎉</div>
+        <h2 class="text-3xl font-bold text-purple-600 mb-4">
+          Congratulations!
+        </h2>
+        <p class="text-gray-700 text-lg mb-6">
+          You've completed all your tasks! Outstanding work! 🚀
+        </p>
+        <div class="bg-purple-50 rounded-xl p-4 mb-6">
+          <p class="text-gray-600 font-medium">
+            You're a productivity champion! Keep up the amazing work! 💪
+          </p>
+        </div>
+        <button type="button" onclick="closeCongratsModal()"
+          class="bg-purple-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-purple-700 transition shadow-lg">
+          Awesome! 🎊
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. DATA & STATE ---
+    let state = {
+      tasks: [],
+      intensity: 'normal',
+      hoursAvailable: 8,
+      scheduleWindow: 'morning',
+      schedule: [],
+      showCongratsModal: false,
+    };
+
+    const CONFIG = {
+      startTimes: {
+        morning: 7 * 60,
+        day: 9 * 60,
+        evening: 18 * 60,
+        night: 22 * 60
+      },
+      intensity: {
+        light: { work: 0.60, min: 25, max: 35, breakMin: 12, breakMax: 15, emoji: '🌤️', color: 'green', name: 'Light' },
+        normal: { work: 0.75, min: 30, max: 45, breakMin: 8, breakMax: 12, emoji: '⚡', color: 'purple', name: 'Normal' },
+        hustle: { work: 0.85, min: 40, max: 60, breakMin: 5, breakMax: 10, emoji: '🔥', color: 'orange', name: 'Hustle' }
+      }
+    };
+
+    // --- LOCAL STORAGE FUNCTIONS ---
+    function saveToLocalStorage() {
+      try {
+        localStorage.setItem('timeManagementPlan', JSON.stringify(state.schedule));
+      } catch (error) {
+        console.error('Failed to save to localStorage:', error);
+      }
+    }
+
+    function loadFromLocalStorage() {
+      try {
+        const saved = localStorage.getItem('timeManagementPlan');
+        if (saved) {
+          state.schedule = JSON.parse(saved);
+        }
+      } catch (error) {
+        console.error('Failed to load from localStorage:', error);
+      }
+    }
+
+    function clearLocalStorage() {
+      if (confirm('Are you sure you want to clear your saved plan? This cannot be undone.')) {
+        localStorage.removeItem('timeManagementPlan');
+        state.schedule = [];
+        render();
+      }
+    }
+
+    // --- 2. ACTIONS ---
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const taskName = input.value.trim();
+
+      if (taskName && !state.tasks.includes(taskName)) {
+        state.tasks.push(taskName);
+        input.value = '';
+        render();
+      } else if (state.tasks.includes(taskName)) {
+        alert('Task already exists!');
+      }
+    }
+
+    function removeTask(index) {
+      state.tasks.splice(index, 1);
+      state.schedule = [];
+      render();
+    }
+
+    function updateHours(value) {
+      state.hoursAvailable = parseInt(value);
+      render();
+    }
+
+    function updateWindow(value) {
+      state.scheduleWindow = value;
+      render();
+    }
+
+    function setIntensity(level) {
+      state.intensity = level;
+      render();
+    }
+
+    function toggleTaskComplete(index) {
+      state.schedule[index].completed = !state.schedule[index].completed;
+      saveToLocalStorage();
+
+      const tasks = state.schedule.filter(item => item.type === 'task');
+      const allComplete = tasks.every(t => t.completed);
+
+      if (allComplete && tasks.length > 0) {
+        state.showCongratsModal = true;
+      }
+
+      render();
+    }
+
+    function closeCongratsModal() {
+      state.showCongratsModal = false;
+      render();
+    }
+
+    // --- 3. LOGIC ---
+    function generatePlan() {
+      if (state.tasks.length === 0) {
+        alert('Please add tasks first!');
+        return;
+      }
+
+      const settings = CONFIG.intensity[state.intensity];
+      const totalMinutes = state.hoursAvailable * 60;
+      const maxWorkMinutes = Math.floor(totalMinutes * settings.work);
+
+      let currentTime = CONFIG.startTimes[state.scheduleWindow];
+      let timeLeft = maxWorkMinutes;
+      const randomTasks = [...state.tasks].sort(() => Math.random() - 0.5);
+
+      let newSchedule = [];
+      let taskIndex = 0;
+
+      while (timeLeft > 15 && taskIndex < randomTasks.length * 4) {
+        const taskName = randomTasks[taskIndex % randomTasks.length];
+        const randomDuration = Math.floor(Math.random() * (settings.max - settings.min + 1)) + settings.min;
+        const duration = Math.min(randomDuration, timeLeft);
+
+        newSchedule.push({
+          type: 'task',
+          name: taskName,
+          duration: duration,
+          startTime: currentTime,
+          endTime: currentTime + duration,
+          color: getTaskColor(taskIndex),
+          completed: false
+        });
+
+        currentTime += duration;
+        timeLeft -= duration;
+
+        if (timeLeft > 15) {
+          const breakDuration = Math.floor(Math.random() * (settings.breakMax - settings.breakMin + 1)) + settings.breakMin;
+
+          newSchedule.push({
+            type: 'break',
+            duration: breakDuration,
+            startTime: currentTime,
+            endTime: currentTime + breakDuration,
+            completed: false
+          });
+
+          currentTime += breakDuration;
+        }
+
+        taskIndex++;
+      }
+
+      state.schedule = newSchedule;
+      saveToLocalStorage();
+      render(true);
+    }
+
+    function getTaskColor(index) {
+      const colors = ['blue-500', 'green-500', 'purple-500', 'pink-500', 'yellow-500', 'indigo-500', 'red-500', 'teal-500'];
+      return colors[index % colors.length];
+    }
+
+    function formatTime(minutes) {
+      const h = Math.floor(minutes / 60) % 24;
+      const m = minutes % 60;
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      const displayH = h % 12 || 12;
+      return `${displayH}:${m.toString().padStart(2, '0')} ${ampm}`;
+    }
+
+    // --- 4. UI RENDERING ---
+    function render(shouldAnimate = false) {
+      renderTaskList();
+      renderControls();
+      renderDashboard(shouldAnimate);
+      renderModal();
+    }
+
+    function renderTaskList() {
+      const container = document.getElementById('taskList');
+
+      if (state.tasks.length === 0) {
+        container.innerHTML = `<p class="text-gray-400 italic text-center">No tasks added yet.</p>`;
+        return;
+      }
+
+      const html = state.tasks.map((task, i) => `
+        <div class="bg-${getTaskColor(i)} text-white px-4 py-2 rounded-full flex items-center gap-2 shadow-md hover:shadow-lg transition">
+          <span class="font-medium">${escapeHtml(task)}</span>
+          <button onclick="removeTask(${i})" class="text-white hover:text-red-200 font-bold ml-1">×</button>
+        </div>
+      `).join('');
+
+      container.innerHTML = `<div class="flex flex-wrap gap-2">${html}</div>`;
+    }
+
+    function renderControls() {
+      document.getElementById('hoursDisplay').textContent = state.hoursAvailable;
+      document.getElementById('hoursSlider').value = state.hoursAvailable;
+
+      ['light', 'normal', 'hustle'].forEach(level => {
+        const btn = document.getElementById(`${level}Btn`);
+        const isActive = state.intensity === level;
+
+        btn.className = `intensity-btn relative group p-8 bg-white border-2 rounded-3xl transition-all duration-300 text-center`;
+
+        if (isActive) {
+          btn.classList.add('border-purple-500', 'shadow-2xl', 'transform', 'scale-105', 'z-10');
+        } else {
+          btn.classList.add('border-gray-100', 'hover:border-purple-200', 'hover:shadow-xl');
+        }
+      });
+    }
+
+    function renderDashboard(animate) {
+      const container = document.getElementById('scheduleOutput');
+
+      if (state.schedule.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      const settings = CONFIG.intensity[state.intensity];
+      const stats = calculateStats();
+      const animClass = animate ? 'animate-fade-in' : '';
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-2xl p-6 md:p-8 border border-gray-100 ${animClass}">
+          ${getDashboardHeader(settings.emoji)}
+          ${getKpiCards(stats)}
+          ${getTimeline(state.schedule)}
+          ${getProTip(settings)}
+        </div>
+      `;
+    }
+
+    function calculateStats() {
+      const tasks = state.schedule.filter(s => s.type === 'task');
+      const totalWork = tasks.reduce((acc, curr) => acc + curr.duration, 0);
+      const totalBreak = state.schedule.reduce((acc, curr) => acc + curr.duration, 0) - totalWork;
+      const completed = tasks.filter(t => t.completed).length;
+      const progress = tasks.length ? Math.round((completed / tasks.length) * 100) : 0;
+
+      return { work: totalWork, break: totalBreak, completed, total: tasks.length, progress };
+    }
+
+    function getDashboardHeader(emoji) {
+      return `
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl">${emoji}</span>
+            <h2 class="text-3xl font-bold text-gray-800">Your Plan</h2>
+          </div>
+          <button onclick="clearLocalStorage()" 
+            class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-xl font-semibold transition shadow-lg hover:shadow-xl flex items-center gap-2">
+            <span>🗑️</span> Clear Plan
+          </button>
+        </div>
+      `;
+    }
+
+    function getKpiCards(stats) {
+      const format = m => `${Math.floor(m / 60)}h ${m % 60}m`;
+
+      return `
+        <div class="mb-6">
+          <div class="flex justify-between mb-2 font-semibold">
+            <span>Progress</span>
+            <span class="text-purple-600">${stats.progress}%</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+            <div class="bg-purple-500 h-4 transition-all duration-500" style="width: ${stats.progress}%"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          ${createCard('Productive', format(stats.work), 'text-blue-100', 'purple-600')}
+          ${createCard('Breaks', format(stats.break), 'text-green-100', 'green-600')}
+          ${createCard('Completed', `${stats.completed}/${stats.total}`, 'text-blue-100', 'blue-600')}
+          ${createCard('Score', `${stats.progress}%`, 'text-orange-100', 'red-600')}
+        </div>
+      `;
+    }
+
+    function createCard(title, value, textColor, color) {
+      return `
+        <div class="bg-${color} rounded-xl p-5 text-white shadow-lg">
+          <div class="text-2xl md:text-3xl font-bold mb-1">${value}</div>
+          <div class="${textColor} text-sm font-medium">${title}</div>
+        </div>
+      `;
+    }
+
+    function getTimeline(schedule) {
+      const html = schedule.map((block, index) => {
+        if (block.type === 'task') return getTaskBlockHTML(block, index);
+        return getBreakBlockHTML(block);
+      }).join('');
+
+      return `
+        <div class="mb-6">
+          <h3 class="text-xl font-bold text-gray-700 mb-4">📅 Timeline</h3>
+          <div class="space-y-4">${html}</div>
+        </div>
+      `;
+    }
+
+    function getTaskBlockHTML(block, index) {
+      const done = block.completed;
+      const opacity = done ? 'opacity-60 bg-gray-50' : 'bg-white';
+      const border = done ? 'border-green-500' : 'border-purple-500';
+      const decoration = done ? 'line-through' : '';
+      const btnColor = done ? 'bg-green-500' : 'bg-gray-200';
+      const check = done ? '✓' : '';
+
+      return `
+        <div class="${opacity} rounded-xl shadow-md p-5 flex flex-col md:flex-row items-center gap-4 transition-all border-l-4 ${border}">
+          <div class="bg-${block.color} w-16 h-16 rounded-xl flex flex-col items-center justify-center text-white shrink-0">
+            <span class="font-bold text-xl">${block.duration}</span>
+            <span class="text-xs">min</span>
+          </div>
+
+          <div class="flex-1 w-full text-center md:text-left">
+            <h3 class="font-bold text-lg text-gray-800 ${decoration}">${escapeHtml(block.name)}</h3>
+            <div class="text-purple-600 font-semibold text-sm">
+              ${formatTime(block.startTime)} - ${formatTime(block.endTime)}
+            </div>
+          </div>
+
+          <button onclick="toggleTaskComplete(${index})" 
+            class="w-10 h-10 rounded-full ${btnColor} text-white flex items-center justify-center text-xl hover:scale-110 transition shadow-sm shrink-0">
+            ${check}
+          </button>
+        </div>
+      `;
+    }
+
+    function getBreakBlockHTML(block) {
+      return `
+        <div class="bg-green-50 rounded-xl p-4 flex items-center gap-4 border border-green-200 opacity-80">
+          <div class="text-2xl">☕</div>
+          <div class="flex-1">
+            <div class="font-bold text-gray-700">Break</div>
+            <div class="text-green-700 text-sm font-medium">
+              ${formatTime(block.startTime)} - ${formatTime(block.endTime)} (${block.duration}m)
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getProTip(settings) {
+      return `
+        <div class="bg-${settings.color}-50 p-4 rounded-xl border-l-4 border-${settings.color}-500 text-sm text-gray-600">
+          <strong>🚀 ${settings.name} Mode Strategy:</strong> 
+          Work ${Math.round(settings.work * 100)}% of the time. Sessions are ${settings.min}-${settings.max} mins.
+        </div>
+      `;
+    }
+
+    function renderModal() {
+      const modal = document.getElementById('congratsModal');
+      if (state.showCongratsModal) {
+        modal.classList.remove('hidden');
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Initial Load
+    document.addEventListener('DOMContentLoaded', () => {
+      loadFromLocalStorage();
+      render();
+    });
+  </script>
+</body>
+
+</html>
